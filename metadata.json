@@ -1,0 +1,6 @@
+{
+  "name": "My Reminder",
+  "description": "Aplikasi pengingat WhatsApp terjadwal dengan integrasi Fonnte API, simpan otomatis nomor dan grup WhatsApp, serta riwayat pengiriman.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

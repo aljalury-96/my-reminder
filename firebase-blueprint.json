@@ -1,0 +1,384 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pengguna yang masuk untuk menyimpan pengaturan dan pengingat pribadi.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "FonnteSettings": {
+      "title": "FonnteSettings",
+      "description": "Pengaturan Device Token Fonnte WhatsApp pribadi milik pengguna.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "token": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "countryCode": {
+          "type": "string",
+          "maxLength": 8,
+          "pattern": "^[0-9]{1,8}$"
+        },
+        "deviceName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "deviceNumber": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "deviceStatus": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "isConnected": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "token",
+        "countryCode",
+        "deviceName",
+        "deviceNumber",
+        "deviceStatus",
+        "isConnected",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WhatsAppTarget": {
+      "title": "WhatsAppTarget",
+      "description": "Nomor WhatsApp atau Grup WhatsApp yang tersimpan dan terhubung sebagai tujuan pengingat.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["number", "group"]
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "identifier": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "memberCount": {
+          "type": "integer"
+        },
+        "isConnected": {
+          "type": "boolean"
+        },
+        "verifiedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "type",
+        "name",
+        "identifier",
+        "description",
+        "memberCount",
+        "isConnected",
+        "verifiedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Reminder": {
+      "title": "Reminder",
+      "description": "Jadwal pengingat WhatsApp yang dapat diaktifkan atau dinonaktifkan.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "targetId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetType": {
+          "type": "string",
+          "enum": ["number", "group"]
+        },
+        "targetName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "targetIdentifier": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "frequency": {
+          "type": "string",
+          "enum": ["once", "weekly", "monthly"]
+        },
+        "sendTime": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^([01][0-9]|2[0-3]):([0-5][0-9])$"
+        },
+        "sendDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "dayOfWeek": {
+          "type": "integer"
+        },
+        "dayOfMonth": {
+          "type": "integer"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "lastSentAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "nextRunAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "message",
+        "targetId",
+        "targetType",
+        "targetName",
+        "targetIdentifier",
+        "frequency",
+        "sendTime",
+        "sendDate",
+        "dayOfWeek",
+        "dayOfMonth",
+        "isActive",
+        "lastSentAt",
+        "nextRunAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MessageHistory": {
+      "title": "MessageHistory",
+      "description": "Riwayat pesan pengingat yang dikirim melalui Fonnte WhatsApp API.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reminderId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "targetType": {
+          "type": "string",
+          "enum": ["number", "group"]
+        },
+        "targetName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "targetIdentifier": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "frequency": {
+          "type": "string",
+          "enum": ["once", "weekly", "monthly"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["sent", "failed"]
+        },
+        "providerMessageId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "sentAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "reminderId",
+        "message",
+        "targetType",
+        "targetName",
+        "targetIdentifier",
+        "frequency",
+        "status",
+        "providerMessageId",
+        "detail",
+        "sentAt",
+        "createdAt"
+      ]
+    },
+    "TargetGroup": {
+      "title": "TargetGroup",
+      "description": "Kelompok kontak atau grup WhatsApp buatan pengguna untuk memudahkan kirim banyak.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "targetIds": {
+          "type": "array",
+          "description": "Daftar ID WhatsAppTarget yang termasuk dalam kelompok ini (maks 100)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "description",
+        "targetIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Profil pengguna utama sebagai root dokumen kepemilikan data."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/FonnteSettings"
+      },
+      "description": "Pengaturan Device Token Fonnte pribadi milik pengguna."
+    },
+    "/users/{userId}/whatsappTargets/{targetId}": {
+      "schema": {
+        "$ref": "#/entities/WhatsAppTarget"
+      },
+      "description": "Daftar nomor WhatsApp dan grup WhatsApp tersimpan milik pengguna."
+    },
+    "/users/{userId}/targetGroups/{groupId}": {
+      "schema": {
+        "$ref": "#/entities/TargetGroup"
+      },
+      "description": "Kelompok kontak dan grup WhatsApp untuk siaran kirim ke banyak."
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": {
+        "$ref": "#/entities/Reminder"
+      },
+      "description": "Daftar jadwal pengingat WhatsApp milik pengguna."
+    },
+    "/users/{userId}/history/{historyId}": {
+      "schema": {
+        "$ref": "#/entities/MessageHistory"
+      },
+      "description": "Riwayat pesan pengingat yang telah dikirim melalui Fonnte."
+    }
+  }
+}
