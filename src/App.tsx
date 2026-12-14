@@ -25,6 +25,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import { AccountModal } from './components/AccountModal';
 import { AuthGate } from './components/AuthGate';
 import { BulkSendView, type BulkDeliveryResultItem } from './components/BulkSendView';
 import { HistoryView } from './components/HistoryView';
@@ -35,15 +36,16 @@ import { SettingsView } from './components/SettingsView';
 import { WhatsAppConnectionsView } from './components/WhatsAppConnectionsView';
 import { OperationType, auth, db, handleFirestoreError } from './firebase';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
-import type {
-  AppTab,
-  FonnteSettings,
-  FrequencyType,
-  MessageHistory,
-  Reminder,
-  TargetGroup,
-  TargetType,
-  WhatsAppTarget,
+import {
+  VALIDATION_LIMITS,
+  type AppTab,
+  type FonnteSettings,
+  type FrequencyType,
+  type MessageHistory,
+  type Reminder,
+  type TargetGroup,
+  type TargetType,
+  type WhatsAppTarget,
 } from './types';
 import type { ParsedExcelTarget } from './utils/excelImport';
 import { computeNextRunIso } from './utils/schedule';
@@ -64,6 +66,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('reminders');
 
   const [customDisplayName, setCustomDisplayName] = useState<string>('');
+  const [customPhotoUrl, setCustomPhotoUrl] = useState<string>('');
   const [fonnteSettings, setFonnteSettings] = useState<FonnteSettings | null>(null);
   const [targets, setTargets] = useState<WhatsAppTarget[]>([]);
   const [targetGroups, setTargetGroups] = useState<TargetGroup[]>([]);
@@ -73,6 +76,7 @@ export default function App() {
   const [whatsappSubTab, setWhatsappSubTab] = useState<'number' | 'group' | 'collection' | null>(null);
   const [bulkInitialGroupId, setBulkInitialGroupId] = useState<string | null>(null);
 
+  const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingReminder, setEditingReminder] = useState<Reminder | null>(null);
   const [sendingReminderId, setSendingReminderId] = useState<string | null>(null);
@@ -100,6 +104,8 @@ export default function App() {
       setAuthReady(true);
       if (!nextUser) {
         setCustomDisplayName('');
+        setCustomPhotoUrl('');
+        setIsAccountModalOpen(false);
         setFonnteSettings(null);
         setTargets([]);
         setTargetGroups([]);
@@ -144,10 +150,11 @@ export default function App() {
       userDocRef,
       (snap) => {
         if (snap.exists()) {
-          const data = snap.data() as { displayName?: string };
+          const data = snap.data() as { displayName?: string; photoUrl?: string };
           if (data.displayName) {
             setCustomDisplayName(data.displayName);
           }
+          setCustomPhotoUrl(data.photoUrl || '');
         }
       },
       (error) => {
@@ -927,7 +934,7 @@ export default function App() {
     }
   };
 
-  // Handlers: User Greeting Name
+  // Handlers: User Greeting Name & Custom Avatar Photo
   const handleSaveProfileName = async (nextName: string) => {
     if (!uid) return;
     const path = `users/${uid}`;
@@ -938,6 +945,25 @@ export default function App() {
       });
       setCustomDisplayName(nextName.slice(0, 120));
       showToast(true, `Nama sapaan diubah menjadi "${nextName}".`);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, path);
+    }
+  };
+
+  const handleSaveProfilePhoto = async (nextPhotoUrl: string) => {
+    if (!uid) return;
+    const path = `users/${uid}`;
+    const boundedPhoto = nextPhotoUrl.slice(0, VALIDATION_LIMITS.PHOTO_URL_MAX);
+    try {
+      await updateDoc(doc(db, path), {
+        photoUrl: boundedPhoto,
+        updatedAt: serverTimestamp(),
+      });
+      setCustomPhotoUrl(boundedPhoto);
+      showToast(
+        true,
+        boundedPhoto ? 'Foto logo akun berhasil diperbarui.' : 'Logo akun dikembalikan ke inisial.'
+      );
     } catch (error) {
       handleFirestoreError(error, OperationType.UPDATE, path);
     }
@@ -1149,43 +1175,59 @@ export default function App() {
   const userInitial = (resolvedUserName || user.email || 'U').trim().charAt(0).toUpperCase();
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] text-slate-900 pb-20 md:pb-0">
-      {/* Mobile Top Bar (52px height, crisp left-aligned brand & right account badge, no + icon) */}
-      <header className="md:hidden sticky top-0 z-30 h-[52px] bg-white/90 backdrop-blur-md border-b border-slate-200/80 text-slate-900 px-4 flex items-center justify-between gap-4">
+    <div className="min-h-screen bg-[#F7F8FA] text-slate-900 pb-24 md:pb-0">
+      {/* Mobile Top Bar (56px height, cohesive obsidian-slate header & custom account avatar trigger) */}
+      <header className="md:hidden sticky top-0 z-30 h-[56px] bg-slate-900 text-white border-b border-slate-800 shadow-sm px-4 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
-          <div className="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-xs">
-            <BellRing className="w-4 h-4 text-emerald-400" />
+          <div className="w-8 h-8 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-xs shrink-0">
+            <img
+              src="/assets/aistudio/bell_dd896346.png"
+              alt="My Reminder"
+              className="w-full h-full object-contain"
+            />
           </div>
-          <span className="font-display text-base font-semibold tracking-tight text-slate-900">
+          <span className="font-display text-base font-semibold tracking-tight text-white">
             My Reminder
           </span>
         </div>
 
         <button
           type="button"
-          onClick={() => setActiveTab('settings')}
-          aria-label="Buka profil dan pengaturan"
-          className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center justify-center hover:bg-slate-200 transition-colors shrink-0"
+          onClick={() => setIsAccountModalOpen(true)}
+          aria-label="Buka informasi akun login dan logo"
+          className="w-9 h-9 rounded-full overflow-hidden bg-emerald-600 border-2 border-emerald-400/80 text-xs font-bold text-white flex items-center justify-center hover:border-emerald-300 hover:bg-emerald-500 transition-all shadow-xs shrink-0"
         >
-          {userInitial}
+          {customPhotoUrl ? (
+            <img
+              src={customPhotoUrl}
+              alt={resolvedUserName || 'Logo akun'}
+              className="w-full h-full object-cover bg-white"
+            />
+          ) : (
+            <span>{userInitial}</span>
+          )}
         </button>
       </header>
 
       {/* Desktop + Mobile Container */}
       <div className="max-w-7xl mx-auto md:flex md:min-h-screen">
         {/* Desktop Sidebar Navigation */}
-        <aside className="hidden md:flex md:flex-col md:w-64 shrink-0 border-r border-slate-200/80 bg-white p-5 justify-between sticky top-0 h-screen">
-          <div className="space-y-6">
-            <div className="flex items-center justify-start gap-2.5 whitespace-nowrap shrink-0 px-1 py-1">
-              <div className="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-xs">
-                <BellRing className="w-4 h-4 text-emerald-400" />
+        <aside className="hidden md:flex md:flex-col md:w-64 shrink-0 border-r border-slate-200/80 bg-white justify-between sticky top-0 h-screen overflow-hidden">
+          <div className="flex flex-col min-h-0">
+            <div className="bg-slate-900 text-white px-5 py-4 border-b border-slate-800 flex items-center gap-2.5 whitespace-nowrap shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-xs shrink-0">
+                <img
+                  src="/assets/aistudio/bell_dd896346.png"
+                  alt="My Reminder"
+                  className="w-full h-full object-contain"
+                />
               </div>
-              <span className="font-display text-lg font-semibold tracking-tight text-slate-900">
+              <span className="font-display text-lg font-semibold tracking-tight text-white">
                 My Reminder
               </span>
             </div>
 
-            <nav className="space-y-1" aria-label="Menu utama">
+            <nav className="p-4 space-y-2 overflow-y-auto" aria-label="Menu utama">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const active = activeTab === item.id;
@@ -1194,20 +1236,20 @@ export default function App() {
                     key={item.id}
                     type="button"
                     onClick={() => setActiveTab(item.id)}
-                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-all whitespace-nowrap shrink-0 ${
+                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-all whitespace-nowrap shrink-0 border ${
                       active
-                        ? 'bg-slate-900 text-white shadow-xs'
-                        : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
+                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                        : 'bg-slate-100 text-slate-700 border-slate-200/80 hover:bg-emerald-50 hover:text-emerald-900 hover:border-emerald-200'
                     }`}
                   >
                     <span className="flex items-center gap-3">
-                      <Icon className={`w-4 h-4 ${active ? 'text-emerald-400' : ''}`} />
+                      <Icon className={`w-4 h-4 ${active ? 'text-white' : 'text-emerald-700'}`} />
                       <span>{item.label}</span>
                     </span>
                     {item.id === 'reminders' && activeRemindersCount > 0 && (
                       <span
-                        className={`text-xs font-mono tabular-nums ${
-                          active ? 'text-emerald-400 font-semibold' : 'text-emerald-700'
+                        className={`text-xs font-mono tabular-nums font-semibold ${
+                          active ? 'text-emerald-100' : 'text-emerald-700'
                         }`}
                       >
                         {activeRemindersCount}
@@ -1215,8 +1257,8 @@ export default function App() {
                     )}
                     {item.id === 'whatsapp' && targets.length > 0 && (
                       <span
-                        className={`text-xs font-mono tabular-nums ${
-                          active ? 'text-slate-300' : 'text-slate-500'
+                        className={`text-xs font-mono tabular-nums font-semibold ${
+                          active ? 'text-emerald-100' : 'text-slate-600'
                         }`}
                       >
                         {targets.length}
@@ -1224,8 +1266,8 @@ export default function App() {
                     )}
                     {item.id === 'history' && history.length > 0 && (
                       <span
-                        className={`text-xs font-mono tabular-nums ${
-                          active ? 'text-slate-300' : 'text-slate-500'
+                        className={`text-xs font-mono tabular-nums font-semibold ${
+                          active ? 'text-emerald-100' : 'text-slate-600'
                         }`}
                       >
                         {history.length}
@@ -1237,14 +1279,32 @@ export default function App() {
             </nav>
           </div>
 
-          <div className="space-y-3 pt-4 border-t border-slate-100">
+          <div className="p-4 space-y-3 border-t border-slate-200/80 bg-slate-50/80">
             <PWAInstallButton />
-            <div className="flex items-center gap-2.5 px-1">
-              <div className="w-7 h-7 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center justify-center shrink-0">
-                {userInitial}
+            <button
+              type="button"
+              onClick={() => setIsAccountModalOpen(true)}
+              aria-label="Buka informasi akun login dan logo"
+              className="w-full rounded-xl bg-slate-100 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 p-2.5 flex items-center gap-2.5 text-left transition-colors"
+            >
+              <div className="w-9 h-9 rounded-full overflow-hidden bg-emerald-600 border border-emerald-500 text-xs font-bold text-white flex items-center justify-center shrink-0">
+                {customPhotoUrl ? (
+                  <img
+                    src={customPhotoUrl}
+                    alt={resolvedUserName || 'Logo akun'}
+                    className="w-full h-full object-cover bg-white"
+                  />
+                ) : (
+                  <span>{userInitial}</span>
+                )}
               </div>
-              <div className="text-xs text-slate-500 truncate">{user.email}</div>
-            </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-xs font-semibold text-slate-900 truncate">
+                  {resolvedUserName || 'Akun Pengguna'}
+                </div>
+                <div className="text-[11px] text-slate-500 truncate">{user.email}</div>
+              </div>
+            </button>
           </div>
         </aside>
 
@@ -1359,22 +1419,20 @@ export default function App() {
 
             {activeTab === 'settings' && (
               <SettingsView
-                userEmail={user.email || ''}
                 userName={resolvedUserName}
                 settings={fonnteSettings}
                 onSaveProfileName={handleSaveProfileName}
                 onSaveSettings={handleSaveSettings}
-                onSignOut={() => signOut(auth)}
               />
             )}
           </div>
         </main>
       </div>
 
-      {/* Mobile Fixed Bottom Navigation Bar (56px height, 5 items with 'Pengingat' centered) */}
+      {/* Mobile Fixed Bottom Navigation Bar (64px height, 5 styled menu buttons) */}
       <nav
         aria-label="Navigasi bawah"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 items-center"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-slate-900 border-t border-slate-800 px-2 py-1.5 grid grid-cols-5 gap-1.5 items-center shadow-[0_-4px_16px_rgba(15,23,42,0.18)]"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -1384,11 +1442,13 @@ export default function App() {
               key={item.id}
               type="button"
               onClick={() => setActiveTab(item.id)}
-              className={`min-h-[44px] h-full flex flex-col items-center justify-center gap-0.5 px-1 transition-colors ${
-                active ? 'text-slate-900' : 'text-slate-400 hover:text-slate-700'
+              className={`min-h-[44px] h-full rounded-xl flex flex-col items-center justify-center gap-0.5 px-1 transition-all ${
+                active
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
               }`}
             >
-              <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${active ? 'text-emerald-700' : ''}`} />
+              <Icon className={`w-4 h-4 ${active ? 'text-white' : 'text-emerald-400'}`} />
               <span className="text-[10px] font-semibold tracking-tight whitespace-nowrap truncate max-w-full">
                 {item.mobileLabel}
               </span>
@@ -1396,6 +1456,19 @@ export default function App() {
           );
         })}
       </nav>
+
+      {/* Account Info & Custom Logo Modal */}
+      <AccountModal
+        isOpen={isAccountModalOpen}
+        userName={resolvedUserName}
+        userEmail={user.email || ''}
+        userInitial={userInitial}
+        photoUrl={customPhotoUrl}
+        onClose={() => setIsAccountModalOpen(false)}
+        onSavePhoto={handleSaveProfilePhoto}
+        onOpenSettings={() => setActiveTab('settings')}
+        onSignOut={() => signOut(auth)}
+      />
 
       {/* Bottom Sheet / Modal for creating & editing reminders */}
       <ReminderModal

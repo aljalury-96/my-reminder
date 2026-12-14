@@ -7,6 +7,7 @@ export type AppTab = 'bulk' | 'whatsapp' | 'reminders' | 'history' | 'settings';
 export const VALIDATION_LIMITS = {
   DISPLAY_NAME_MAX: 120,
   EMAIL_MAX: 254,
+  PHOTO_URL_MAX: 32768,
   FONNTE_TOKEN_MAX: 512,
   COUNTRY_CODE_MAX: 8,
   COUNTRY_CODE_REGEX: /^[0-9]{1,8}$/,

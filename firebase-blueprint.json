@@ -18,6 +18,11 @@
           "type": "string",
           "maxLength": 254
         },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 32768,
+          "description": "Data URL atau URL foto logo kustom berukuran ringkas milik pengguna."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"

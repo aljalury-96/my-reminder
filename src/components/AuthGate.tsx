@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { signInWithPopup } from 'firebase/auth';
-import { BellRing, CheckCircle2, History, KeyRound, MessageSquare, Users } from 'lucide-react';
+import { CheckCircle2, History, KeyRound, MessageSquare, Users } from 'lucide-react';
 import { auth, googleProvider } from '../firebase';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -26,16 +26,22 @@ export const AuthGate: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#F7F8FA] text-slate-900 flex flex-col justify-between">
-      <header className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
-          <div className="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-xs">
-            <BellRing className="w-4 h-4 text-emerald-400" />
+      <header className="w-full bg-slate-900 text-white border-b border-slate-800 shadow-sm">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-xs shrink-0">
+              <img
+                src="/assets/aistudio/bell_dd896346.png"
+                alt="My Reminder"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <span className="font-display text-lg font-semibold tracking-tight text-white">
+              My Reminder
+            </span>
           </div>
-          <span className="font-display text-lg font-semibold tracking-tight text-slate-900">
-            My Reminder
-          </span>
+          <PWAInstallButton compact />
         </div>
-        <PWAInstallButton compact />
       </header>
 
       <main className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">

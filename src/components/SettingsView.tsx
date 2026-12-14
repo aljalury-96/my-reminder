@@ -5,17 +5,14 @@ import {
   Eye,
   EyeOff,
   KeyRound,
-  LogOut,
   ShieldCheck,
   Smartphone,
   UserPen,
   XCircle,
 } from 'lucide-react';
 import { VALIDATION_LIMITS, type FonnteSettings } from '../types';
-import { PWAInstallButton } from './PWAInstallButton';
 
 interface SettingsViewProps {
-  userEmail: string;
   userName: string;
   settings: FonnteSettings | null;
   onSaveProfileName: (nextName: string) => Promise<void>;
@@ -26,16 +23,13 @@ interface SettingsViewProps {
     ok: boolean;
     detail: string;
   }>;
-  onSignOut: () => Promise<void>;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
-  userEmail,
   userName,
   settings,
   onSaveProfileName,
   onSaveSettings,
-  onSignOut,
 }) => {
   const [greetingName, setGreetingName] = useState(userName || '');
   const [savingName, setSavingName] = useState(false);
@@ -294,7 +288,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </form>
         </div>
 
-        {/* Right column: Device Info, Account & Android PWA */}
+          {/* Right column: Device Info & Fonnte Guide */}
         <div className="lg:col-span-5 space-y-4">
           {settings?.isConnected && (
             <div className="rounded-2xl bg-white border border-slate-200/80 p-5 space-y-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
@@ -330,26 +324,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </dl>
             </div>
           )}
-
-          <div className="rounded-2xl bg-white border border-slate-200/80 p-5 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-            <h2 className="text-base font-semibold text-slate-900">Akun & Aplikasi Android</h2>
-            <div className="space-y-1 text-sm">
-              <p className="font-semibold text-slate-900">{userName || 'Pengguna'}</p>
-              <p className="text-xs text-slate-500">{userEmail}</p>
-            </div>
-
-            <div className="pt-1 flex flex-wrap items-center gap-2.5">
-              <PWAInstallButton />
-              <button
-                type="button"
-                onClick={() => void onSignOut()}
-                className="min-h-[44px] px-4 py-2 rounded-xl border border-rose-200 text-rose-700 text-sm font-medium hover:bg-rose-50 transition-colors flex items-center gap-2 whitespace-nowrap shrink-0"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Keluar</span>
-              </button>
-            </div>
-          </div>
 
           <div className="rounded-2xl bg-white border border-slate-200/80 p-5 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
             <h3 className="text-sm font-semibold text-slate-900">Cara Menghubungkan Fonnte</h3>
